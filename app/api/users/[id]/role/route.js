@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { clearAuthCache } from '@/lib/auth/authCache';
 import prisma from '@/lib/db';
 import { requirePermission, getRoleByKey, assertCanChangeRole } from '@/lib/rbac';
 import { readJson } from '@/lib/http';
@@ -62,5 +63,6 @@ export async function PATCH(request, { params }) {
   if (!role) return NextResponse.json({ error: 'Unknown role' }, { status: 400 });
 
   const updated = await prisma.user.update({ where: { id }, data: { roleId: role.id } });
+  clearAuthCache();
   return NextResponse.json({ id: updated.id, roleKey });
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaGraduationCap } from 'react-icons/fa';
-import { FiHome, FiUsers, FiHelpCircle, FiMail, FiX } from 'react-icons/fi';
+import { FiHome, FiUsers, FiHelpCircle, FiMail, FiShield, FiX } from 'react-icons/fi';
 import { getSupportUnreadCount } from '@/lib/api';
 import { getPusherClient } from '@/lib/pusherClient';
 
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { label: 'Users', href: '/super-admin/users', icon: FiUsers },
   { label: 'Support', href: '/super-admin/support', icon: FiHelpCircle },
   { label: 'Email', href: '/super-admin/email', icon: FiMail },
+  { label: 'Security', href: '/super-admin/security', icon: FiShield },
 ];
 
 // Left sidebar for the Super Admin panel, same look as the School Admin / Parent sidebars: fixed

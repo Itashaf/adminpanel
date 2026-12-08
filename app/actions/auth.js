@@ -17,6 +17,9 @@
 // would silently stop showing that message the moment this ships. Only
 // throw here for a truly unexpected failure (e.g. the DB is unreachable).
 import { validateSuperAdminCredentials } from '@/lib/auth';
+import prisma from '@/lib/db';
+import { setMfaPending, readMfaPending, clearMfaPending } from '@/lib/auth/mfaPending';
+import { verifyLoginCode } from '@/lib/superAdminMfa';
 import { validateAdminCredentials } from '@/lib/admins';
 import { validateTeacherCredentials, requestTeacherPasswordReset, setTeacherPasswordViaToken, getTeacherByPasswordToken } from '@/lib/teachers';
 import { setUserPasswordViaToken } from '@/lib/userPasswords';
@@ -24,7 +27,7 @@ import { validateParentCredentials, verifyParentOwnsStudent } from '@/lib/parent
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createSession, clearSession, getSession } from '@/lib/auth/session';
-import { checkLoginRateLimit, checkPasswordResetRateLimit, rateLimitMessage } from '@/lib/auth/loginRateLimit';
+import { checkLoginRateLimit, checkPasswordResetRateLimit, checkMfaRateLimit, rateLimitMessage } from '@/lib/auth/loginRateLimit';
 import { getUserFieldsForLegacyId, validateUserCredentials, touchLastLogin } from '@/lib/rbac';
 
 // Every login action below ends with redirect() (not a client-side
@@ -45,13 +48,41 @@ export async function superAdminLoginAction({ email, password }) {
   const { superAdmin, error } = await validateSuperAdminCredentials(email, password);
   if (error) return { error };
 
-  // RBAC (task 12) — merges the new userId/roleId/roleKey fields into the
-  // same session payload alongside the legacy role/id/email fields; see
-  // lib/rbac.js's getUserFieldsForLegacyId for why this is additive, not a
-  // replacement.
+  // Two-step verification is on: no session yet, only a 5-minute "password was right" cookie.
+  // The form then asks for the code and calls superAdminMfaAction.
+  if (superAdmin.mfaEnabled) {
+    await setMfaPending(superAdmin.id);
+    return { mfaRequired: true };
+  }
+
+  await startSuperAdminSession(superAdmin);
+}
+
+// RBAC (task 12) — merges the new userId/roleId/roleKey fields into the
+// same session payload alongside the legacy role/id/email fields; see
+// lib/rbac.js's getUserFieldsForLegacyId for why this is additive, not a
+// replacement.
+async function startSuperAdminSession(superAdmin) {
   const rbacFields = await getUserFieldsForLegacyId('superAdmin', superAdmin.id);
   await createSession({ role: 'SuperAdmin', id: superAdmin.id, email: superAdmin.email, ...rbacFields });
   redirect('/super-admin/schools');
+}
+
+// Second step of the Super Admin sign-in: an authenticator code or a recovery code.
+export async function superAdminMfaAction({ code }) {
+  const superAdminId = await readMfaPending();
+  if (!superAdminId) return { error: 'Your sign-in expired. Enter your email and password again.', expired: true };
+  if (!code) return { error: 'Enter the code.' };
+
+  const rateLimit = await checkMfaRateLimit(await headers(), superAdminId);
+  if (!rateLimit.allowed) return { error: rateLimitMessage(rateLimit.retryAfterSeconds), retryAfterSeconds: rateLimit.retryAfterSeconds };
+
+  if (!(await verifyLoginCode(superAdminId, code))) return { error: 'That code is not right.' };
+
+  const superAdmin = await prisma.superAdmin.findUnique({ where: { id: superAdminId }, select: { id: true, email: true } });
+  if (!superAdmin) return { error: 'Your sign-in expired. Enter your email and password again.', expired: true };
+  await clearMfaPending();
+  await startSuperAdminSession(superAdmin);
 }
 
 export async function schoolAdminLoginAction({ email, password }) {

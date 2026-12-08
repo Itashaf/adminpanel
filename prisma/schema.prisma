@@ -38,6 +38,13 @@ model SuperAdmin {
   // until then, not yet load-bearing.
   userId       String?  @unique
   user         User?    @relation(fields: [userId], references: [id])
+  // Authenticator-app (TOTP) second step at sign-in. The secret is stored encrypted
+  // (lib/auth/encryption.js); recovery codes are stored as bcrypt hashes and removed when used.
+  // mfaLastStep is the last accepted 30-second step, so one code cannot be used twice.
+  mfaEnabled        Boolean  @default(false)
+  mfaSecretCipher   String?
+  mfaRecoveryHashes String[] @default([])
+  mfaLastStep       Int?
 }
 
 enum AdminStatus {

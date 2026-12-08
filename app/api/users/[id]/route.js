@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { clearAuthCache } from '@/lib/auth/authCache';
 import prisma from '@/lib/db';
 import { requirePermission, canAssignRole } from '@/lib/rbac';
 import { readJson } from '@/lib/http';
@@ -56,6 +57,7 @@ export async function PUT(request, { params }) {
         status: body.status ?? target.status,
       },
     });
+    clearAuthCache();
     return NextResponse.json({ id: updated.id, name: updated.name, email: updated.email, phone: updated.phone, status: updated.status });
   } catch (err) {
     if (err?.code === 'P2002') {

@@ -121,6 +121,7 @@ const ADMIN_NAV_ITEMS = [
     label: 'Students Report',
     icon: FiTrendingUp,
     basePath: '/dashboard/performance',
+    featureKey: 'studentReports',
     children: [
       { label: 'Monthly Reports', href: '/dashboard/performance/monthly', icon: FiClipboard, permKey: 'performanceReports.view' },
       { label: 'Yearly Reports', href: '/dashboard/performance/yearly', icon: FiTrendingUp, permKey: 'performanceReports.view' },
@@ -206,6 +207,7 @@ const TEACHER_NAV_ITEMS = [
     label: 'Students Report',
     icon: FiTrendingUp,
     basePath: '/dashboard/performance',
+    featureKey: 'studentReports',
     children: [
       // Monthly/Yearly Reports are a Class Teacher's own homeroom
       // reporting — a Teacher who isn't a Class Teacher of any class only
@@ -226,6 +228,7 @@ function filterByFeatures(navItems, disabledFeatures) {
   return navItems
     .map((item) => {
       if (item.children) {
+        if (item.featureKey && !isFeatureEnabled(disabledFeatures, item.featureKey)) return null;
         const children = item.children.filter((child) => !child.featureKey || isFeatureEnabled(disabledFeatures, child.featureKey));
         return children.length ? { ...item, children } : null;
       }

@@ -10,11 +10,52 @@ import Button from './Button';
 import Input from './Input';
 import Form from './Form';
 import { loginSchema } from '@/lib/schemas';
-import { superAdminLoginAction } from '@/app/actions/auth';
+import { superAdminLoginAction, superAdminMfaAction } from '@/app/actions/auth';
+
+// Second step: the 6-digit code from the authenticator app, or one of the saved recovery codes.
+function MfaCodeStep({ onBack }) {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+    // On success the action redirect()s, so this only returns for an error.
+    const result = await superAdminMfaAction({ code });
+    setIsSubmitting(false);
+    if (result?.expired) return onBack();
+    if (result?.error) setError(result.error);
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-sm text-gray-600">Open your authenticator app and enter the 6-digit code for SchoolApp 360. You can also use a recovery code.</p>
+      {error && <p className="text-sm text-red-500">{error}</p>}
+      <Input
+        type="text"
+        inputMode="text"
+        placeholder="123456"
+        icon={<FiShield />}
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        autoComplete="one-time-code"
+        autoFocus
+      />
+      <Button type="submit" label={isSubmitting ? 'Verifying...' : 'Verify'} icon={<FiArrowRight className="w-4 h-4" />} fullWidth disabled={isSubmitting || !code.trim()} />
+      <button type="button" onClick={onBack} className="text-sm text-indigo-600 hover:underline cursor-pointer">
+        Back to sign in
+      </button>
+    </form>
+  );
+}
 
 export default function SuperAdminLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
+  // After a right password on an account with two-step verification on, ask for the code.
+  const [needsCode, setNeedsCode] = useState(false);
   // See components/LoginForm.jsx for why this exists — stops the button
   // from firing more requests the server-side rate limiter will just reject.
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -44,6 +85,10 @@ export default function SuperAdminLoginForm() {
     if (isLocked) return;
     setFormError('');
     const result = await superAdminLoginAction(data);
+    if (result.mfaRequired) {
+      setNeedsCode(true);
+      return;
+    }
     if (result.error) {
       setFormError(result.error);
       if (result.retryAfterSeconds) setLockedUntil(Date.now() + result.retryAfterSeconds * 1000);
@@ -70,6 +115,9 @@ export default function SuperAdminLoginForm() {
           <p className="text-sm sm:text-base text-gray-500 mt-1 sm:mt-2">Manage every school on the platform from one place.</p>
         </div>
 
+        {needsCode ? (
+          <MfaCodeStep onBack={() => setNeedsCode(false)} />
+        ) : (
         <Form onSubmit={handleSubmit(onSubmit)}>
           {formError && <p className="text-sm text-red-500">{formError}</p>}
 
@@ -121,6 +169,7 @@ export default function SuperAdminLoginForm() {
             disabled={isSubmitting || isLocked}
           />
         </Form>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-6 pt-4 border-t border-gray-100 text-sm text-gray-600">
           <span className="flex items-center gap-2">
