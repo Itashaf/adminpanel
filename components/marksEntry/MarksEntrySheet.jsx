@@ -270,8 +270,8 @@ export default function MarksEntrySheet({ schedule, role }) {
   const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="space-y-6">
-      {submitError && <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">{submitError}</p>}
+    <div className="space-y-6 pb-24">
+      {submitError &&<p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3">{submitError}</p>}
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-5 px-5 py-4 border-b border-gray-100">
