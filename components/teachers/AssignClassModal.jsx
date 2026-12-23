@@ -69,8 +69,8 @@ export default function AssignClassModal({ isOpen, onClose, teacherId, existingA
 
   return (
     <Modal
-      title="Assign Class"
-      description="Assign this teacher to a class and section."
+      title="Assign Teaching Class"
+      description="Assign this teacher to teach a class and section. To make them the class teacher, use Make Class Teacher."
       isOpen={isOpen}
       onClose={handleClose}
       size="lg"

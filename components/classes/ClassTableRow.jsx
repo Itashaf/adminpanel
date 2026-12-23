@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FiMoreVertical, FiEye, FiEdit2, FiUserX, FiUserCheck, FiTrash2 } from 'react-icons/fi';
+import { FiMoreVertical, FiEye, FiEdit2, FiUserX, FiUserCheck, FiUserPlus, FiTrash2 } from 'react-icons/fi';
 import DropdownMenu from '@/components/DropdownMenu';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Toast from '@/components/Toast';
 import ClassFormModal from './ClassFormModal';
+import AssignClassTeacherFromListModal from './AssignClassTeacherFromListModal';
 import { updateClassStatus, deleteClass } from '@/lib/api';
 
 const LEVEL_CHIP_LABELS = { Nursery: 'N', Playway: 'PW', LKG: 'LKG', UKG: 'UKG' };
@@ -17,9 +18,10 @@ const STATUS_STYLE = {
   false: { label: 'Inactive', dot: 'bg-gray-400', className: 'bg-gray-100 text-gray-500' },
 };
 
-export default function ClassTableRow({ cls, serialNumber, dragHandle }) {
+export default function ClassTableRow({ cls, serialNumber, dragHandle, teacherOptions }) {
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showAssignTeacherModal, setShowAssignTeacherModal] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -60,6 +62,7 @@ export default function ClassTableRow({ cls, serialNumber, dragHandle }) {
   const menuItems = [
     { label: 'View Class', icon: <FiEye className="w-4 h-4" />, onClick: () => router.push(`/dashboard/classes/${cls.id}`) },
     { label: 'Edit Class', icon: <FiEdit2 className="w-4 h-4" />, onClick: () => setShowEditModal(true) },
+    { label: 'Assign Class Teacher', icon: <FiUserPlus className="w-4 h-4" />, onClick: () => setShowAssignTeacherModal(true) },
     {
       label: isActive ? 'Deactivate' : 'Activate',
       icon: isActive ? <FiUserX className="w-4 h-4" /> : <FiUserCheck className="w-4 h-4" />,
@@ -140,6 +143,19 @@ export default function ClassTableRow({ cls, serialNumber, dragHandle }) {
           cls={cls}
           onSuccess={(message) => {
             setShowEditModal(false);
+            setToastMessage(message);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {showAssignTeacherModal && (
+        <AssignClassTeacherFromListModal
+          cls={cls}
+          teacherOptions={teacherOptions}
+          onClose={() => setShowAssignTeacherModal(false)}
+          onSuccess={(message) => {
+            setShowAssignTeacherModal(false);
             setToastMessage(message);
             router.refresh();
           }}

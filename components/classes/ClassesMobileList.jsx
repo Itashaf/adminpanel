@@ -37,7 +37,7 @@ function SectionChips({ sections }) {
   );
 }
 
-function ClassCard({ cls, expanded, onToggle }) {
+function ClassCard({ cls, expanded, onToggle, teacherOptions }) {
   const status = STATUS_STYLE[cls.status === 'Active'];
   const open = expanded;
 
@@ -54,7 +54,7 @@ function ClassCard({ cls, expanded, onToggle }) {
           <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
           {status.label}
         </span>
-        <ClassActionsMenu cls={cls} />
+        <ClassActionsMenu cls={cls} teacherOptions={teacherOptions} />
         <button
           type="button"
           onClick={onToggle}
@@ -94,7 +94,7 @@ function ClassCard({ cls, expanded, onToggle }) {
 // Phone-only (<sm) version of the classes table: search + List/Card toggle,
 // one tappable card per class. Searches the already-loaded class list, so no
 // extra fetch. Reorder-by-drag stays desktop-only.
-export default function ClassesMobileList({ classes }) {
+export default function ClassesMobileList({ classes, teacherOptions }) {
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState(null);
   // Load-on-scroll: show PAGE_SIZE more each time the sentinel scrolls into
@@ -146,6 +146,7 @@ export default function ClassesMobileList({ classes }) {
               cls={cls}
               expanded={expandedId === cls.id}
               onToggle={() => setExpandedId(expandedId === cls.id ? null : cls.id)}
+              teacherOptions={teacherOptions}
             />
           ))}
           {hasMore && <div ref={sentinelRef} className="h-8" />}

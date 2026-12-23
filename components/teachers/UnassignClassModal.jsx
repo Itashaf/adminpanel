@@ -26,7 +26,7 @@ export default function UnassignClassModal({ isOpen, onClose, teacherId, assignm
   };
 
   return (
-    <Modal title="Unassign Class" description="Remove one of this teacher's class assignments." isOpen={isOpen} onClose={onClose}>
+    <Modal title="Unassign Teaching Class" description="Remove one of this teacher's class assignments." isOpen={isOpen} onClose={onClose}>
       {error && (
         <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-4">{error}</p>
       )}

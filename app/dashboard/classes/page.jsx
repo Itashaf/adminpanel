@@ -1,5 +1,5 @@
 import ClassesExplorer from '@/components/classes/ClassesExplorer';
-import { getClassesForSession } from '@/lib/classes';
+import { getClassesForSession, getActiveTeacherOptions } from '@/lib/classes';
 import { ACADEMIC_SESSIONS } from '@/lib/students';
 import { getActiveSession } from '@/lib/academicSessions';
 import { blockIfAccountant } from '@/lib/roleGuard';
@@ -16,7 +16,7 @@ export default async function ClassesPage() {
   const activeSession = await getActiveSession();
   const selectedSession = activeSession?.name || ACADEMIC_SESSIONS[0];
 
-  const classes = await getClassesForSession(selectedSession);
+  const [classes, teacherOptions] = await Promise.all([getClassesForSession(selectedSession), getActiveTeacherOptions()]);
 
-  return <ClassesExplorer classes={classes} selectedSession={selectedSession} />;
+  return <ClassesExplorer classes={classes} selectedSession={selectedSession} teacherOptions={teacherOptions} />;
 }

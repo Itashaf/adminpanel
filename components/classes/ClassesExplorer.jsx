@@ -7,7 +7,7 @@ import ClassesGrid from './ClassesGrid';
 import ClassFormModal from './ClassFormModal';
 import Toast from '@/components/Toast';
 
-export default function ClassesExplorer({ classes, selectedSession }) {
+export default function ClassesExplorer({ classes, selectedSession, teacherOptions }) {
   const router = useRouter();
   const [showAddModal, setShowAddModal] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -15,7 +15,7 @@ export default function ClassesExplorer({ classes, selectedSession }) {
   return (
     <div className="space-y-6 sm:pb-12">
       <ClassesHeader onAddClass={() => setShowAddModal(true)} />
-      <ClassesGrid classes={classes} academicSession={selectedSession} onAddClass={() => setShowAddModal(true)} />
+      <ClassesGrid classes={classes} academicSession={selectedSession} teacherOptions={teacherOptions} onAddClass={() => setShowAddModal(true)} />
 
       {/* Mounted only while actually open — ClassFormModal calls
           useSubjects() unconditionally on mount (not gated on `isOpen`),

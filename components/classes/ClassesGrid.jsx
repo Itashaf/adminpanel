@@ -24,7 +24,7 @@ const PAGE_SIZE = 10;
 // are always positions in the full `items` array (not the current page's
 // slice) — dragging only reorders within whichever page is visible, same
 // trade-off every other paginated table in this app already makes.
-export default function ClassesGrid({ classes, academicSession, onAddClass }) {
+export default function ClassesGrid({ classes, academicSession, teacherOptions, onAddClass }) {
   const [items, setItems] = useState(classes);
   const [prevClasses, setPrevClasses] = useState(classes);
   if (classes !== prevClasses) {
@@ -95,7 +95,7 @@ export default function ClassesGrid({ classes, academicSession, onAddClass }) {
 
   return (
     <>
-      <ClassesMobileList classes={items} />
+      <ClassesMobileList classes={items} teacherOptions={teacherOptions} />
 
       <div className="relative hidden sm:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
@@ -119,6 +119,7 @@ export default function ClassesGrid({ classes, academicSession, onAddClass }) {
                   <ClassTableRow
                     key={cls.id}
                     cls={cls}
+                    teacherOptions={teacherOptions}
                     serialNumber={index + 1}
                     dragHandle={
                       <span
